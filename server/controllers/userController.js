@@ -1,5 +1,4 @@
 const connection=require("../services/userService");
-
 async function insertUser(req,res)
 {
 try {

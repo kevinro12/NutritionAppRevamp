@@ -1,8 +1,10 @@
 const pool=require("../config/db");
+const bcrypt=require ("bcryptjs");
 async function insertUser(name, lastname,email,password){
 try{
 const sql ="INSERT INTO users (firstname, lastname, email, password) VALUES (?, ?, ?, ?)";
-const values=[name, lastname, email, password];
+const hashedpassword=await bcrypt.hash(password,10);
+const values=[name, lastname, email, hashedpassword];
 const [result]=await pool.execute(sql,values);
 console.log("Query inserted succesfully");
 
