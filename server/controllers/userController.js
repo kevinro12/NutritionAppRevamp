@@ -11,4 +11,22 @@ try {
 }
 }
 
-module.exports={insertUser};
+async function getUser(req,res){
+    try{
+        const id=req.params.id;
+        const user= await connection.getUserById(id);
+        if (!user)
+        {
+            return res.status(404).json({error: "User not found"});
+        }
+
+         res.json(user);
+    }catch(error)
+{
+    console.log(error);
+    res.status(500).json({error: "could not fetch user"});
+}
+}
+
+
+module.exports={insertUser, getUser};

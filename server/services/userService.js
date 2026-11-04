@@ -7,7 +7,6 @@ const hashedpassword=await bcrypt.hash(password,10);
 const values=[name, lastname, email, hashedpassword];
 const [result]=await pool.execute(sql,values);
 console.log("Query inserted succesfully");
-
 if (result.affectedRows === 0) throw new Error("Insert failed");
 return result.insertId;
 
@@ -16,4 +15,18 @@ return result.insertId;
     throw error;
 }
 }
-module.exports={insertUser};
+
+
+async function getUserById(id)
+{
+try{
+const sql="SELECT id, firstname, lastname, email, created_at FROM users WHERE id=?";
+const [rows]=await pool.execute(sql,[id]);
+return rows[0];
+}catch(error){
+console.error("error executing select query: ", error.message);
+throw error;
+}
+}
+
+module.exports={ insertUser, getUserById } ;
