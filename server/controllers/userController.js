@@ -6,6 +6,10 @@ try {
     let rows=await connection.insertUser(firstname,lastname,email,password);
     res.status(201).json({id: rows});
 } catch (error) {
+    if(error.code==="ER_DUP_ENTRY")
+    {
+        return res.status(409).json({error: "An account with this email already exists"});
+    }
     console.log(error);
     res.status(500).json({error: "Could not create user"});
 }
