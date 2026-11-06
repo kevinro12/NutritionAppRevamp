@@ -1,0 +1,30 @@
+const connection=require("../services/logService");
+
+async function insertLog(req,res)
+{
+try {
+    let {user_id, food_name,meal_type,calories, protein, carbs, fat, sugar, log_date}=req.body;
+    if(!user_id||!food_name||!meal_type||!log_date)
+    {
+        return res.status(400).json({error: "User Id, Food name, meal type and log date are required"});
+    }
+
+    const allowedList=["breakfast", "lunch", "dinner", "snack"];
+    if(!allowedList.includes(meal_type))
+    {
+        return res.status(400).json({error: "meal_type must be Breakfast, Lunch, Dinner, or Snacks"});
+    }
+
+    let rows=await connection.insertLog(user_id, food_name,meal_type,calories, protein, carbs, fat, sugar, log_date);
+    res.status(201).json({id: rows});
+} catch (error) {
+   if(error.code==="ER_NO_REFERENCED_ROW_2")
+   {
+    return res.status(400).json({error:"User does not exist"});
+   }
+    console.log(error);
+    res.status(500).json({error: "Failed to create log"});
+}
+}
+
+module.exports={ insertLog };

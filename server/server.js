@@ -2,7 +2,8 @@ require ('dotenv').config();
 const express=require("express");
 const app= express();
 app.use(express.json());
-const routerfromRoute=require("./routes/userRoute")
+const Userrouter=require("./routes/userRoute");
+const Logrouter=require("./routes/logRoute");
 const port=process.env.PORT||3000;
 
 app.get("/api/health", (req,res)=>
@@ -10,7 +11,8 @@ app.get("/api/health", (req,res)=>
     res.json({status: "ok"});
 });   
 
-app.use('/api/users',routerfromRoute);
+app.use('/api/users',Userrouter);
+app.use('/api/logs', Logrouter)
 
 app.listen(port, ()=>
 {
