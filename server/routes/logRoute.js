@@ -4,4 +4,5 @@ const router=express.Router();
 
 router.post("/", logController.insertLog);
 router.get("/", logController.getLog);
+router.delete("/:log_id", logController.deleteLog);
 module.exports=router;

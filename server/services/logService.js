@@ -28,4 +28,22 @@ async function getLogByDate(user_id, log_date)
         throw error;
     }
 }
-module.exports={ insertLog, getLogByDate };
+
+
+
+async function deleteLog(log_id)
+{
+    try{
+        const sql="DELETE FROM food_log WHERE log_id=?";
+        const [result]=await pool.execute(sql,[log_id]);
+
+        return result.affectedRows;
+    }
+    catch(error)
+    {
+    console.error("Failed to Delete Log", error.message);
+    throw error;
+    }
+}
+
+module.exports={ insertLog, getLogByDate, deleteLog };

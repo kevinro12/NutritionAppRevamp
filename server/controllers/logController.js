@@ -45,4 +45,22 @@ async function getLog(req,res){
     res.status(500).json({error: "could not fetch logs"});
 }
 }
-module.exports={ insertLog, getLog };
+
+
+async function deleteLog(req,res)
+{
+    try{
+        const id=req.params.log_id;
+        let result= await connection.deleteLog(id);
+        if(result===0)
+        {
+           return res.status(404).json({error: "log not found"});
+        }
+        return res.status(200).json({messege:"Log Deleted Succesfully"});
+
+    }catch(error){
+console.log(error);
+    res.status(500).json({error: "could not delete log"});
+    }
+}
+module.exports={ insertLog, getLog, deleteLog};
