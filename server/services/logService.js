@@ -17,4 +17,15 @@ return result.insertId;
 }
 }
 
-module.exports={ insertLog };
+async function getLogByDate(user_id, log_date)
+{
+    try{
+        const sql="SELECT log_id, food_name, meal_type, calories, protein, carbs, fat, sugar FROM food_log WHERE log_date=? AND user_id=?";
+        const [rows]= await pool.execute(sql,[log_date, user_id]);
+        return rows;
+    }catch(error){
+        console.error("Failed to execute query!: ", error.message);
+        throw error;
+    }
+}
+module.exports={ insertLog, getLogByDate };
