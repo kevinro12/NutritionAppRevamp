@@ -63,4 +63,26 @@ console.log(error);
     res.status(500).json({error: "could not delete log"});
     }
 }
-module.exports={ insertLog, getLog, deleteLog};
+
+async function getDailyTotals(req,res)
+{
+    try{
+        const user_id=req.query.user_id;
+        const date=req.query.log_date;
+
+        if(!user_id||!date)
+        {
+            return res.status(400).json({error: "user_id and log_date are required"});
+        }
+
+        const log=await connection.getDailyTotals(user_id, date);
+
+        res.json(log);
+        console.log(req.query);
+
+    }catch(error){
+    console.log(error);
+    res.status(500).json({error: "could not fetch logs"});
+    }
+}
+module.exports={ insertLog, getLog, deleteLog, getDailyTotals};

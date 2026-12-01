@@ -46,4 +46,23 @@ async function deleteLog(log_id)
     }
 }
 
-module.exports={ insertLog, getLogByDate, deleteLog };
+async function getDailyTotals(user_id, log_date)
+{
+    try{
+        const sql=`SELECT COALESCE(SUM(calories),0) AS calories,
+       COALESCE(SUM(protein),0) AS protein,
+       COALESCE(SUM(carbs),0) AS carbs,
+       COALESCE(SUM(fat),0) AS fat,
+       COALESCE(SUM(sugar),0) AS sugar
+        FROM food_log WHERE user_id=? AND log_date=?`
+        const [rows]=await pool.execute(sql,[user_id,log_date]);
+        return rows[0];
+
+    }
+    catch(error){
+console.error("Failed to execute query!: ", error.message);
+        throw error;
+    }
+}
+
+module.exports={ insertLog, getLogByDate, deleteLog, getDailyTotals};
