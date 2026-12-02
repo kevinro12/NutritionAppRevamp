@@ -29,4 +29,29 @@ throw error;
 }
 }
 
-module.exports={ insertUser, getUserById } ;
+async function loginUser(email, password)
+{
+    try{
+        const sql="SELECT id, firstname, lastname, email, password FROM users WHERE email=?";
+        const [rows]= await pool.execute(sql,[email]);
+        if(rows.length===0)
+        {
+            return null;
+        }
+const user=rows[0];
+        const passwordCheck=await bcrypt.compare(password, user.password);
+
+        if(!passwordCheck)
+        {
+            return null;
+        }
+        const { password: hash, ...safeUser } =user;
+        return safeUser;
+    }catch(error)
+    {
+        console.error("Error Validating Login Email or Password is incorrect!", error.message);
+        throw error;
+    }
+}
+
+module.exports={ insertUser, getUserById, loginUser } ;

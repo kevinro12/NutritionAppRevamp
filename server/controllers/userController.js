@@ -33,5 +33,30 @@ async function getUser(req,res){
 }
 }
 
+async function loginUser(req,res)
+{
+  try{  const email=req.body.email;
+    const password=req.body.password;
 
-module.exports={insertUser, getUser};
+    if(!email||!password)
+    {
+        return res.status(400).json({error: "Email and Password Required! "})
+    }
+
+    const login=await connection.loginUser(email,password);
+    if(login===null)
+    {
+       return res.status(401).json({error: "Invalid Email or Password"});
+    }
+
+    res.json(login);
+}
+    catch(error)
+    {
+        console.log(error);
+       return res.status(500).json({error: "could not Login user"});
+    }
+}
+
+
+module.exports={insertUser, getUser, loginUser};
