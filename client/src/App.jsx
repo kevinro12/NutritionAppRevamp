@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import Register from './Register'
+import Login from './Login'
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
     {health && <p>Status: {health.status}</p>}
     {!health && !error && <p>Loading...</p>}
     <Register/>
+    <Login/>
   </div>
  
 )
