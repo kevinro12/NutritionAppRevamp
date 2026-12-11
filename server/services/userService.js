@@ -20,7 +20,7 @@ return result.insertId;
 async function getUserById(id)
 {
 try{
-const sql="SELECT id, firstname, lastname, email, created_at FROM users WHERE id=?";
+const sql="SELECT id, firstname, lastname, email, created_at, calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit FROM users WHERE id=?";
 const [rows]=await pool.execute(sql,[id]);
 return rows[0];
 }catch(error){
@@ -32,7 +32,7 @@ throw error;
 async function loginUser(email, password)
 {
     try{
-        const sql="SELECT id, firstname, lastname, email, password FROM users WHERE email=?";
+        const sql="SELECT id, firstname, lastname, email, password, calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit FROM users WHERE email=?";
         const [rows]= await pool.execute(sql,[email]);
         if(rows.length===0)
         {
@@ -54,4 +54,16 @@ const user=rows[0];
     }
 }
 
-module.exports={ insertUser, getUserById, loginUser } ;
+async function setUserLimits(id, calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit)
+{
+    try{const sql="UPDATE users SET calories_limit=?, protein_limit=?, carbs_limit=?, fat_limit=?, sugar_limit=? WHERE id=?"
+    const values=[calories_limit,protein_limit,carbs_limit,fat_limit, sugar_limit, id]
+    const [result]=await pool.execute(sql,values)
+    return result.affectedRows;
+}catch(error){
+console.error("Error updating limits", error.message)
+throw error;
+}
+}
+
+module.exports={ insertUser, getUserById, loginUser, setUserLimits } ;

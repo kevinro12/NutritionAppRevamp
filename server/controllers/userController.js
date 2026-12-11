@@ -58,5 +58,29 @@ async function loginUser(req,res)
     }
 }
 
+async function updateLimits(req, res) {
+    try {
+        const id = req.params.id
+        const { calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit } = req.body
+        const limits = [calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit]
 
-module.exports={insertUser, getUser, loginUser};
+        const valid = limits.every(v =>
+            v !== undefined && v !== null && v !== '' &&
+            Number.isFinite(Number(v)) && Number(v) >= 0
+        )
+        if (!valid) {
+            return res.status(400).json({ error: "All five limits are required and must be numbers of 0 or more" })
+        }
+
+        const result = await connection.setUserLimits(id, calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit)
+        if (result === 0) {
+            return res.status(404).json({ error: "User not found" })
+        }
+        res.json({ message: "Limits updated successfully" })
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ error: "Could not update limits" })
+    }
+}
+
+module.exports = { insertUser, getUser, loginUser, updateLimits }
