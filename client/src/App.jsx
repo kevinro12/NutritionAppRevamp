@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
+import { Route,Routes, Link, Navigate} from 'react-router-dom'
 import './App.css'
 import Register from './Register'
 import Login from './Login'
+import Dashboard from './Dashboard'
 
 
 function App() {
   const [health, setHealth]=useState (null)
+  const [user, setUser]=useState(null)
   const [error, setError]=useState(null)
 
   useEffect(()=>{
@@ -31,8 +34,26 @@ function App() {
     {error && <p>Error: {error}</p>}
     {health && <p>Status: {health.status}</p>}
     {!health && !error && <p>Loading...</p>}
-    <Register/>
-    <Login/>
+  <nav>
+    {user?(
+      <>
+      <span>
+        Hi, {user.firstname}|{' '} </span>
+        <button onClick={()=>setUser(null)}>Logout</button>
+        </>
+        ) : (
+          <>
+          <Link to ="/login">Login</Link>|<Link to="/register">Register</Link>
+      </>
+    )}
+  </nav>
+
+  <Routes>
+    <Route path="/" element={<Navigate to={user ? '/dashboard' : '/login'}/>}/>
+<Route path="/login" element={<Login onLogin={setUser} />} />
+<Route path="/register" element={<Register />} />
+<Route path="/dashboard" element={<Dashboard user={user}/>}/>
+  </Routes>
   </div>
  
 )

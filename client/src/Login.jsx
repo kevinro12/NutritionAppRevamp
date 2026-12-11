@@ -1,7 +1,8 @@
 import { useState } from "react";
-
-function Login()
+import { Navigate, useNavigate } from "react-router-dom";
+function Login({ onLogin })
 {
+    const navigate=useNavigate()
     const [form, setForm]=useState({
         email: '',
         password:''
@@ -10,7 +11,6 @@ function Login()
 
     const [error,setError]=useState(null)
 
-    const [user, setUser]=useState(null)
 
     function handleChange(e)
     {
@@ -23,7 +23,7 @@ function Login()
     {
         e.preventDefault()
         setError(null)
-        setUser(null)
+        
      
 
 
@@ -36,8 +36,10 @@ function Login()
                 })
                 const data=await res.json()
                 if(!res.ok) throw new Error(data.error)
-                    setUser(data)
+                    onLogin(data)
+                    navigate('/dashboard')
                     setForm({email: '', password: ''})
+                   
             }catch(err)
             {
                 setError(err.message)
@@ -51,7 +53,7 @@ function Login()
             <input type="password" name="password" placeholder="Please Enter Password to Login" value={form.password} onChange={handleChange} required/>
             <button type="submit">Login</button>
             {error && <p>{error}</p>}
-            {user && <p>Welcome back! {user.firstname}!</p>}
+         
         </form>
     )
 }
