@@ -8,7 +8,17 @@ import Dashboard from './Dashboard'
 
 function App() {
   const [health, setHealth]=useState (null)
-  const [user, setUser]=useState(null)
+  const [user, setUser]=useState(()=>
+  {
+    try{
+    const saved=localStorage.getItem('user')
+    return saved ? JSON.parse(saved) : null
+    }catch(err)
+    {
+      setError(message)
+      return null
+    }
+  })
   const [error, setError]=useState(null)
 
   useEffect(()=>{
@@ -25,6 +35,24 @@ function App() {
   }
   load()
   }, [])
+
+  useEffect(()=>{
+    if(user)
+    {
+    try{
+  localStorage.setItem('user', JSON.stringify(user))
+    }catch(err)
+    {
+      setError(err.message)
+    }
+  }else{
+    try{
+    localStorage.removeItem('user')
+    }catch(err){
+  setError(err.message)
+    }
+  }
+  }, [user])
 
 
 
