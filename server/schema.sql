@@ -9,11 +9,11 @@ CREATE TABLE IF NOT EXISTS users
     email VARCHAR(200) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    calories_limit FLOAT,
-    protein_limit FLOAT,
-    carbs_limit FLOAT,
-    fat_limit FLOAT,
-    sugar_limit FLOAT
+    calories_limit DECIMAL(7,2),
+    protein_limit DECIMAL(7,2),
+    carbs_limit DECIMAL(7,2),
+    fat_limit DECIMAL(7,2),
+    sugar_limit DECIMAL(7,2)
 );
 
 
@@ -24,10 +24,10 @@ user_id INT NOT NULL,
 food_name VARCHAR(100) NOT NULL,
 meal_type ENUM('breakfast', 'lunch' ,'dinner','snack') NOT NULL,
 calories int,
-protein float,
-carbs float,
-fat float,
-sugar float,
+protein DECIMAL(7,2),
+carbs DECIMAL(7,2),
+fat DECIMAL(7,2),
+sugar DECIMAL(7,2),
 log_date DATE NOT NULL,
 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 FOREIGN KEY (user_id) REFERENCES users(id)
