@@ -1,6 +1,7 @@
 import { Navigate, useNavigate} from "react-router-dom";
 import { useState,useEffect } from "react";
-import { handleDelete, handleAddLog } from "./api";
+import { handleDelete } from "./api";
+import AddFoodForm from "./addFoodForm";
 function Dashboard({user})
 {
 
@@ -46,6 +47,7 @@ if(!user){
 return(
     <div>
 <h2>Dashboard</h2>
+<AddFoodForm user={user} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
 {loading && <p>Loading...</p>}
 {error && <p>{error}</p>}
 {totals && (
@@ -69,7 +71,14 @@ return(
                     <p>Carbs: {log.carbs}</p>
                     <p>Fat: {log.fat}</p>
                     <p>Sugar: {log.sugar}</p>
-                    <button onClick={() => handleDelete(log.log_id)}>
+                    <button onClick={async () => {
+                        try {
+                            await handleDelete(log.log_id)
+                            setRefresh((prev) => prev + 1)
+                        } catch (err) {
+                            setError(err.message)
+                        }
+                    }}>
                         Delete
                     </button>
                 </li>
