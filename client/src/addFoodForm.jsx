@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { handleAddLog } from "./api";
 
-function AddFoodForm({user, onAddLog})
+function AddFoodForm({user, date,onAddLog})
 {
 
     const [form, setForm]=useState({
-        log_date: new Date().toLocaleDateString('en-CA'),
+        log_date: date,
         meal_type:'breakfast',
         food_name:'',
         calories:'',
@@ -28,7 +28,7 @@ const [error,setError]=useState(null)
         e.preventDefault()
         setError(null)
         try{
-            await handleAddLog({...form, user_id:user.id})
+            await handleAddLog({...form, log_date:date, user_id:user.id})
             onAddLog()
             setForm({ ...form, food_name:'', calories:'', protein:'', carbs:'', fat:'', sugar:''})
         }catch(err)
@@ -42,7 +42,6 @@ const [error,setError]=useState(null)
     return(
         <form onSubmit={handleSubmit}>
             <h2>Add Food Log</h2>
-            <input type="date" name="log_date" value={form.log_date} onChange={handleChange} required/>
             <select name="meal_type" value={form.meal_type} onChange={handleChange} required>
                 <option value="breakfast">Breakfast</option>
                 <option value="lunch">Lunch</option>

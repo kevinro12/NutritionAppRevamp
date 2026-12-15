@@ -12,12 +12,14 @@ const [totals, setTotals]=useState(null)
 const [loading, setLoading]=useState(true)
 const [error, setError]=useState(null)
 const [refresh, setRefresh]=useState(0)
+const [date, setDate]=useState(new Date().toLocaleDateString('en-CA'))
+
 useEffect(()=>{
     if(!user) return
     async function load()
     {
         try{
-            const today=new Date().toLocaleDateString('en-CA')
+            const today=date
 
             const res=await fetch(`http://localhost:3000/api/logs?user_id=${user.id}&log_date=${today}`)
             if(!res.ok) throw new Error('Failed to fetch logs')
@@ -41,7 +43,7 @@ useEffect(()=>{
         }
     }
 load()
-},[user,refresh])
+},[user,refresh, date])
 if(!user){
     return <Navigate to="/login" />
 }
@@ -60,7 +62,7 @@ const nutrients = [{
 return(
     <div>
 <h2>Dashboard</h2>
-
+<input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
 {nutrients.map((nutrient) => (
     <NutrientRow
         key={nutrient.field}
@@ -70,7 +72,7 @@ return(
     />
 ))}
 
-<AddFoodForm user={user} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
+<AddFoodForm user={user} date={date} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
 <SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
 {loading && <p>Loading...</p>}
 {error && <p>{error}</p>}
