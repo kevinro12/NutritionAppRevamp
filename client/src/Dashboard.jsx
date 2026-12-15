@@ -1,7 +1,8 @@
-import { Navigate, useNavigate} from "react-router-dom";
+import { Navigate} from "react-router-dom";
 import { useState,useEffect } from "react";
 import { handleDelete } from "./api";
-import AddFoodForm from "./addFoodForm";
+import AddFoodForm from "./AddFoodForm";
+import NutrientRow from "./NutrientRow";
 function Dashboard({user})
 {
 
@@ -43,23 +44,34 @@ load()
 if(!user){
     return <Navigate to="/login" />
 }
+const nutrients = [{
+    label: 'Calories', field: 'calories'
+}, {
+    label: 'Protein', field: 'protein'
+}, {
+    label: 'Carbs', field: 'carbs'
+}, {
+    label: 'Fat', field: 'fat'
+}, {
+    label: 'Sugar', field: 'sugar'
+}]
 
 return(
     <div>
 <h2>Dashboard</h2>
+
+{nutrients.map((nutrient) => (
+    <NutrientRow
+        key={nutrient.field}
+        label={nutrient.label}
+        value={totals?.[nutrient.field]}
+        limit={user?.[`${nutrient.field}_limit`]}
+    />
+))}
+
 <AddFoodForm user={user} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
 {loading && <p>Loading...</p>}
 {error && <p>{error}</p>}
-{totals && (
-    <div>
-        <h3>Totals</h3>
-        <p>Total Calories: {totals.calories}</p>
-        <p>Total Protein: {totals.protein}</p>
-        <p>Total Carbs: {totals.carbs}</p>
-        <p>Total Fat: {totals.fat}</p>
-        <p>Total Sugar: {totals.sugar}</p>
-    </div>
-)}
 {logs.length>0 ? (
     <div>
         <h3>Logs</h3>
