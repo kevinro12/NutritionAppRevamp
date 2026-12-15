@@ -22,7 +22,7 @@ function NutrientRow({ label, value, limit }) {
         <div>
             <p>
                 {remaining >= 0
-                    ? `${remaining} ${unit} left for today`
+                    ? `${remaining} ${unit} left`
                     : `${Math.abs(remaining)} ${unit} over budget`}
             </p>
             <progress value={consumed} max={budget}></progress>

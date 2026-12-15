@@ -2,19 +2,22 @@
 
 A web rebuild of NutriSnap, a food and calorie tracker that was originally a team-built Java Swing desktop app ([original repo](https://github.com/MauroMal/Nutri-Snap)).
 
-**Status: in progress.** The backend API handles users and food logs. The React client is set up, but its screens are not built yet.
+**Status: in progress.** The main flow works from start to finish: register, log in, log food, and track daily totals against your own limits. The API does not have token-based authentication yet, so it is for local use only.
 
 ## Tech stack
 
 - **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`
-- **Client:** React, Vite
+- **Client:** React, React Router, Vite
 
 ## Features so far
 
 - User registration and login with hashed passwords
 - Duplicate email handling
-- Add, view, and delete food log entries by date
+- Login that persists after a page refresh
+- Dashboard with a date picker to view any day
+- Add, view, and delete food log entries for the selected day
 - Daily totals for calories, protein, carbs, fat, and sugar
+- Personal daily limits, with progress bars showing how much is left or over budget
 
 ## Getting started
 
@@ -58,6 +61,8 @@ npm install
 npm run dev
 ```
 
+Open the URL that Vite prints. The client expects the API at `http://localhost:3000`, so keep `PORT=3000`.
+
 ## API
 
 | Method | Endpoint | Description |
@@ -66,6 +71,7 @@ npm run dev
 | POST | `/api/users` | Register (`firstname`, `lastname`, `email`, `password`) |
 | POST | `/api/users/login` | Log in (`email`, `password`) |
 | GET | `/api/users/:id` | Get a user |
+| PUT | `/api/users/:id/limits` | Set a user's daily limits |
 | POST | `/api/logs` | Add a food log |
 | GET | `/api/logs?user_id=&log_date=` | Get a day's logs |
 | GET | `/api/logs/totals?user_id=&log_date=` | Get a day's totals |
@@ -73,9 +79,11 @@ npm run dev
 
 A food log requires `user_id`, `food_name`, `meal_type` (`breakfast`, `lunch`, `dinner`, or `snack`), and `log_date` (`YYYY-MM-DD`). `calories`, `protein`, `carbs`, `fat`, and `sugar` are optional.
 
+Setting limits requires all five values, each 0 or more: `calories_limit`, `protein_limit`, `carbs_limit`, `fat_limit`, and `sugar_limit`.
+
 ## Next steps
 
-- Build the React screens
+- Style the React screens
 - Add token-based authentication to protect user and log routes
 - Add food search with the USDA Food Database API
 - Add tests
