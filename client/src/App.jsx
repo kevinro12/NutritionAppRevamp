@@ -13,9 +13,8 @@ function App() {
     try{
     const saved=localStorage.getItem('user')
     return saved ? JSON.parse(saved) : null
-    }catch(err)
+    }catch
     {
-      setError(message)
       return null
     }
   })
@@ -80,7 +79,7 @@ function App() {
     <Route path="/" element={<Navigate to={user ? '/dashboard' : '/login'}/>}/>
 <Route path="/login" element={<Login onLogin={setUser} />} />
 <Route path="/register" element={<Register />} />
-<Route path="/dashboard" element={<Dashboard user={user}/>}/>
+<Route path="/dashboard" element={<Dashboard user={user} onUserUpdate={setUser}/>}/>
   </Routes>
   </div>
  

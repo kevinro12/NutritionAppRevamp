@@ -3,7 +3,8 @@ import { useState,useEffect } from "react";
 import { handleDelete } from "./api";
 import AddFoodForm from "./AddFoodForm";
 import NutrientRow from "./NutrientRow";
-function Dashboard({user})
+import SettingsForm from "./SettingsForm";
+function Dashboard({user, onUserUpdate})
 {
 
 const [logs,setLogs]=useState([])
@@ -70,6 +71,7 @@ return(
 ))}
 
 <AddFoodForm user={user} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
+<SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
 {loading && <p>Loading...</p>}
 {error && <p>{error}</p>}
 {logs.length>0 ? (

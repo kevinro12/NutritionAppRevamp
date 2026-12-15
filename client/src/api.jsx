@@ -20,3 +20,17 @@ export async function handleAddLog(log) {
     if (!res.ok) throw new Error(data.error || 'Failed to add log');
     return data;
 }
+
+
+export async function setUserLimits(user_id, limits) {
+    const res = await fetch(`${API_BASE_URL}/users/${user_id}/limits`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(limits),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to set user limits');
+    return data;
+}
