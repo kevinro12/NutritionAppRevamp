@@ -33,15 +33,13 @@ mysql -u root -p -e "source server/schema.sql"
 
 ### 2. Configure the server
 
-Create `server/.env`:
+From the project root, copy the example file:
 
+```bash
+cp server/.env.example server/.env
 ```
-DB_HOST=localhost
-DB_USER=your_mysql_user
-DB_PASSWORD=your_mysql_password
-DB_NAME=food_tracker
-PORT=3000
-```
+
+Then open `server/.env` and set `DB_USER` and `DB_PASSWORD` to your MySQL login.
 
 ### 3. Run the server
 
