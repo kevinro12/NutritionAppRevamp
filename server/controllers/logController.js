@@ -40,7 +40,7 @@ async function getLog(req,res){
         const log= await connection.getLogByDate(user_id,date);
 
          res.json(log);
-         console.log(req.query);
+    
     }catch(error)
 {
     console.log(error);
@@ -59,7 +59,7 @@ async function deleteLog(req,res)
         {
            return res.status(404).json({error: "log not found"});
         }
-        return res.status(200).json({messege:"Log Deleted Succesfully"});
+        return res.status(200).json({message:"Log Deleted Succesfully"});
 
     }catch(error){
 console.log(error);
@@ -81,7 +81,6 @@ async function getDailyTotals(req,res)
         const log=await connection.getDailyTotals(user_id, date);
 
         res.json(log);
-        console.log(req.query);
 
     }catch(error){
     console.log(error);

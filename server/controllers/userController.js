@@ -53,13 +53,8 @@ async function loginUser(req,res)
     {
        return res.status(401).json({error: "Invalid Email or Password"});
     }
-    jwt.sign({id: login.id}, process.env.JWT_SECRET, {expiresIn: '1d'}, (err, token)=>{
-        res.json({ ...login, token });
-        if(err) {
-            console.log(err);
-            return res.status(500).json({error: "Could not generate token"});
-        }
-    });
+const token = jwt.sign({ id: login.id }, process.env.JWT_SECRET, { expiresIn: '1d' })
+res.json({ ...login, token })
     } catch(error)
     {
         console.log(error);
