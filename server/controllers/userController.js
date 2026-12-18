@@ -1,3 +1,4 @@
+const jwt=require("jsonwebtoken");
 const connection=require("../services/userService");
 
 async function insertUser(req,res)
@@ -19,6 +20,10 @@ try {
 async function getUser(req,res){
     try{
         const id=req.params.id;
+        if(Number(id)!==req.user.id)
+        {
+            return res.status(403).json({error: "You can only view your own profile"});
+        }
         const user= await connection.getUserById(id);
         if (!user)
         {
@@ -48,10 +53,14 @@ async function loginUser(req,res)
     {
        return res.status(401).json({error: "Invalid Email or Password"});
     }
-
-    res.json(login);
-}
-    catch(error)
+    jwt.sign({id: login.id}, process.env.JWT_SECRET, {expiresIn: '1d'}, (err, token)=>{
+        res.json({ ...login, token });
+        if(err) {
+            console.log(err);
+            return res.status(500).json({error: "Could not generate token"});
+        }
+    });
+    } catch(error)
     {
         console.log(error);
        return res.status(500).json({error: "could not Login user"});
@@ -61,6 +70,9 @@ async function loginUser(req,res)
 async function updateLimits(req, res) {
     try {
         const id = req.params.id
+        if(Number(id) !== req.user.id) {
+            return res.status(403).json({ error: "You can only update your own limits" })
+        }
         const { calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit } = req.body
         const limits = [calories_limit, protein_limit, carbs_limit, fat_limit, sugar_limit]
 

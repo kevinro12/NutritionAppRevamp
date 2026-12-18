@@ -31,11 +31,11 @@ async function getLogByDate(user_id, log_date)
 
 
 
-async function deleteLog(log_id)
+async function deleteLog(log_id, user_id)
 {
     try{
-        const sql="DELETE FROM food_log WHERE log_id=?";
-        const [result]=await pool.execute(sql,[log_id]);
+        const sql="DELETE FROM food_log WHERE log_id=? AND user_id=?";
+        const [result]=await pool.execute(sql,[log_id, user_id]);
 
         return result.affectedRows;
     }

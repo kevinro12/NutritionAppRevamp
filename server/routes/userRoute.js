@@ -1,9 +1,10 @@
 const userController=require("../controllers/userController");
 const express=require("express");
 const router=express.Router();
-
+const auth=require("../middleware/auth");
 router.post("/", userController.insertUser);
-router.get("/:id", userController.getUser);
 router.post("/login", userController.loginUser);
+router.use(auth);
+router.get("/:id", userController.getUser);
 router.put("/:id/limits", userController.updateLimits);
 module.exports=router;

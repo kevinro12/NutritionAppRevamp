@@ -3,10 +3,12 @@ const connection=require("../services/logService");
 async function insertLog(req,res)
 {
 try {
-    let {user_id, food_name,meal_type,calories, protein, carbs, fat, sugar, log_date}=req.body;
-    if(!user_id||!food_name||!meal_type||!log_date)
+    let {food_name,meal_type,calories, protein, carbs, fat, sugar, log_date}=req.body;
+    
+    const user_id = req.user.id;
+    if(!food_name||!meal_type||!log_date)
     {
-        return res.status(400).json({error: "User Id, Food name, meal type and log date are required"});
+        return res.status(400).json({error: "Food name, meal type and log date are required"});
     }
 
     const allowedList=["breakfast", "lunch", "dinner", "snack"];
@@ -29,7 +31,7 @@ try {
 
 async function getLog(req,res){
     try{
-        const user_id=req.query.user_id;
+        const user_id=req.user.id;
         const date=req.query.log_date;
         if(!user_id||!date)
         {
@@ -51,7 +53,8 @@ async function deleteLog(req,res)
 {
     try{
         const id=req.params.log_id;
-        let result= await connection.deleteLog(id);
+        const user_id=req.user.id;
+        let result= await connection.deleteLog(id, user_id);
         if(result===0)
         {
            return res.status(404).json({error: "log not found"});
@@ -67,7 +70,7 @@ console.log(error);
 async function getDailyTotals(req,res)
 {
     try{
-        const user_id=req.query.user_id;
+        const user_id=req.user.id;
         const date=req.query.log_date;
 
         if(!user_id||!date)
