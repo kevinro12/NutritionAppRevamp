@@ -60,9 +60,10 @@ const nutrients = [{
 }]
 
 return(
-    <div>
+    <div className="page-container">
 <h2>Dashboard</h2>
 <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
+<div className="rows">
 {nutrients.map((nutrient) => (
     <NutrientRow
         key={nutrient.field}
@@ -71,22 +72,25 @@ return(
         limit={user?.[`${nutrient.field}_limit`]}
     />
 ))}
+</div>
 
 <AddFoodForm user={user} date={date} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
 <SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
 {loading && <p>Loading...</p>}
-{error && <p>{error}</p>}
+{error && <p className="error">{error}</p>}
 {logs.length>0 ? (
-    <div>
+    <div className="card">
         <h3>Logs</h3>
-        <ul>
+        <ul className="log-list">
             {logs.map((log) => (
-                <li key={log.log_id}>({log.meal_type})-({log.food_name}) 
-                    <p>Calories: {log.calories}</p>
-                    <p>Protein: {log.protein}</p>
-                    <p>Carbs: {log.carbs}</p>
-                    <p>Fat: {log.fat}</p>
-                    <p>Sugar: {log.sugar}</p>
+                <li className="log-item" key={log.log_id}>({log.meal_type})-({log.food_name}) 
+                <div className="macros">
+                    <span>Calories: {log.calories}</span>
+                    <span>Protein: {log.protein}</span>
+                    <span>Carbs: {log.carbs}</span>
+                    <span>Fat: {log.fat}</span>
+                    <span>Sugar: {log.sugar}</span>
+                </div>
                     <button onClick={async () => {
                         try {
                             await handleDelete(log.log_id)

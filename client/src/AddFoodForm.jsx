@@ -55,7 +55,7 @@ const [error,setError]=useState(null)
             <input type="number" name="fat" placeholder="Fat (g)" value={form.fat} onChange={handleChange} required/>
             <input type="number" name="sugar" placeholder="Sugar (g)" value={form.sugar} onChange={handleChange} required/>
             <button type="submit">Add Log</button>
-            {error && <p>{error}</p>}
+            {error && <p className="error">{error}</p>}
         </form>
     )
 

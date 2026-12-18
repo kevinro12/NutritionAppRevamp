@@ -5,7 +5,7 @@ function NutrientRow({ label, value, limit }) {
 
     if(limit === undefined || limit === null) {
         return (
-            <div>
+            <div className="card">
                 <p>{label}: {value}</p>
                 <small>No limit set for {label.toLowerCase()}</small>
             </div>
@@ -19,7 +19,7 @@ function NutrientRow({ label, value, limit }) {
     const unit = label.toLowerCase();
 
     return (
-        <div>
+        <div className="card">
             <p>
                 {remaining >= 0
                     ? `${remaining} ${unit} left`

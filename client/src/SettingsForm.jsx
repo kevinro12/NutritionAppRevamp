@@ -43,7 +43,7 @@ function SettingsForm({user, onUpdateLimits})
             <input type="number" name="carbs_limit" placeholder="Carbs Limit" value={form.carbs_limit} onChange={handlechange} />
             <input type="number" name="fat_limit" placeholder="Fat Limit" value={form.fat_limit} onChange={handlechange} />
             <input type="number" name="sugar_limit" placeholder="Sugar Limit" value={form.sugar_limit} onChange={handlechange} />
-            {error && <p style={{color: 'red'}}>{error}</p>}
+            {error && <p className="error">{error}</p>}
             <button type="submit">Update Limits</button>
         </form>
     )
