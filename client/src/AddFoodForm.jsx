@@ -28,7 +28,7 @@ const [error,setError]=useState(null)
         e.preventDefault()
         setError(null)
         try{
-            await handleAddLog({...form, log_date:date, user_id:user.id})
+            await handleAddLog({...form, log_date:date})
             onAddLog()
             setForm({ ...form, food_name:'', calories:'', protein:'', carbs:'', fat:'', sugar:''})
         }catch(err)

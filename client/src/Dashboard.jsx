@@ -1,6 +1,6 @@
 import { Navigate} from "react-router-dom";
 import { useState,useEffect } from "react";
-import { handleDelete } from "./api";
+import { handleDelete, fetchLogs, fetchTotals } from "./api";
 import AddFoodForm from "./AddFoodForm";
 import NutrientRow from "./NutrientRow";
 import SettingsForm from "./SettingsForm";
@@ -18,22 +18,10 @@ useEffect(()=>{
     if(!user) return
     async function load()
     {
+        setError(null)
         try{
-            const today=date
-
-            const res=await fetch(`http://localhost:3000/api/logs?user_id=${user.id}&log_date=${today}`)
-            if(!res.ok) throw new Error('Failed to fetch logs')
-        
-            const data=await res.json()
-            setLogs(data)
-
-
-
-            const resTotals=await fetch(`http://localhost:3000/api/logs/totals?user_id=${user.id}&log_date=${today}`)
-            if(!resTotals.ok) throw new Error('Failed to fetch totals')
-            const dataTotals=await resTotals.json()
-            setTotals(dataTotals)
-
+            setLogs(await fetchLogs(date))
+            setTotals(await fetchTotals(date))
         }catch(err)
         {
             setError(err.message)
