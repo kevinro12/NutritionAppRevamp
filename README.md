@@ -2,22 +2,24 @@
 
 A web rebuild of NutriSnap, a food and calorie tracker that was originally a team-built Java Swing desktop app ([original repo](https://github.com/MauroMal/Nutri-Snap)).
 
-**Status: in progress.** The main flow works from start to finish: register, log in, log food, and track daily totals against your own limits. The API does not have token-based authentication yet, so it is for local use only.
+**Status: in progress.** The main flow works from start to finish: register, log in, log food, and track daily totals against your own limits. User and log routes are protected with JWT authentication.
 
 ## Tech stack
 
-- **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`
+- **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`, `jsonwebtoken`
 - **Client:** React, React Router, Vite
 
 ## Features so far
 
 - User registration and login with hashed passwords
+- JWT authentication: login returns a token that lasts 1 day, and protected routes only return the logged-in user's data
 - Duplicate email handling
-- Login that persists after a page refresh
+- Login that persists after a page refresh, with automatic logout when the token expires
 - Dashboard with a date picker to view any day
 - Add, view, and delete food log entries for the selected day
 - Daily totals for calories, protein, carbs, fat, and sugar
 - Personal daily limits, with progress bars showing how much is left or over budget
+- Dark theme
 
 ## Getting started
 
@@ -39,7 +41,11 @@ From the project root, copy the example file:
 cp server/.env.example server/.env
 ```
 
-Then open `server/.env` and set `DB_USER` and `DB_PASSWORD` to your MySQL login.
+Then open `server/.env` and set `DB_USER` and `DB_PASSWORD` to your MySQL login. Set `JWT_SECRET` to a long random string. One way to make one:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
 
 ### 3. Run the server
 
@@ -63,25 +69,26 @@ Open the URL that Vite prints. The client expects the API at `http://localhost:3
 
 ## API
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/health` | Health check |
-| POST | `/api/users` | Register (`firstname`, `lastname`, `email`, `password`) |
-| POST | `/api/users/login` | Log in (`email`, `password`) |
-| GET | `/api/users/:id` | Get a user |
-| PUT | `/api/users/:id/limits` | Set a user's daily limits |
-| POST | `/api/logs` | Add a food log |
-| GET | `/api/logs?user_id=&log_date=` | Get a day's logs |
-| GET | `/api/logs/totals?user_id=&log_date=` | Get a day's totals |
-| DELETE | `/api/logs/:log_id` | Delete a log |
+Logging in returns the user and a `token`. Routes marked **Yes** need that token in an `Authorization: Bearer <token>` header, and return 401 if it is missing or expired. The server takes the user's id from the token, so log routes don't take a `user_id`. The `:id` routes return 403 if the id isn't the logged-in user's.
 
-A food log requires `user_id`, `food_name`, `meal_type` (`breakfast`, `lunch`, `dinner`, or `snack`), and `log_date` (`YYYY-MM-DD`). `calories`, `protein`, `carbs`, `fat`, and `sugar` are optional.
+| Method | Endpoint | Token | Description |
+| --- | --- | --- | --- |
+| GET | `/api/health` | No | Health check |
+| POST | `/api/users` | No | Register (`firstname`, `lastname`, `email`, `password`) |
+| POST | `/api/users/login` | No | Log in (`email`, `password`) |
+| GET | `/api/users/:id` | Yes | Get your user, including your limits |
+| PUT | `/api/users/:id/limits` | Yes | Set your daily limits |
+| POST | `/api/logs` | Yes | Add a food log |
+| GET | `/api/logs?log_date=` | Yes | Get a day's logs |
+| GET | `/api/logs/totals?log_date=` | Yes | Get a day's totals |
+| DELETE | `/api/logs/:log_id` | Yes | Delete one of your logs |
+
+A food log requires `food_name`, `meal_type` (`breakfast`, `lunch`, `dinner`, or `snack`), and `log_date` (`YYYY-MM-DD`). `calories`, `protein`, `carbs`, `fat`, and `sugar` are optional.
 
 Setting limits requires all five values, each 0 or more: `calories_limit`, `protein_limit`, `carbs_limit`, `fat_limit`, and `sugar_limit`.
 
 ## Next steps
 
-- Style the React screens
-- Add token-based authentication to protect user and log routes
+- Polish the layout of the React screens
 - Add food search with the USDA Food Database API
 - Add tests
