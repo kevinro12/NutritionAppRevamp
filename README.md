@@ -17,6 +17,7 @@ A web rebuild of NutriSnap, a food and calorie tracker that was originally a tea
 - Login that persists after a page refresh, with automatic logout when the token expires
 - Dashboard with a date picker to view any day
 - Add, view, and delete food log entries for the selected day
+- Food search with the USDA FoodData Central database: pick a result, enter the grams, and the nutrition values are filled in for you
 - Daily totals for calories, protein, carbs, fat, and sugar
 - Personal daily limits, with progress bars showing how much is left or over budget
 - Dark theme
@@ -46,6 +47,8 @@ Then open `server/.env` and set `DB_USER` and `DB_PASSWORD` to your MySQL login.
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
+
+For food search, set `FDA_API_KEY` to a free USDA FoodData Central key. You can get one at https://fdc.nal.usda.gov/api-key-signup.
 
 ### 3. Run the server
 
@@ -82,13 +85,15 @@ Logging in returns the user and a `token`. Routes marked **Yes** need that token
 | GET | `/api/logs?log_date=` | Yes | Get a day's logs |
 | GET | `/api/logs/totals?log_date=` | Yes | Get a day's totals |
 | DELETE | `/api/logs/:log_id` | Yes | Delete one of your logs |
+| GET | `/api/food/search?query=` | Yes | Search USDA foods |
 
 A food log requires `food_name`, `meal_type` (`breakfast`, `lunch`, `dinner`, or `snack`), and `log_date` (`YYYY-MM-DD`). `calories`, `protein`, `carbs`, `fat`, and `sugar` are optional.
 
 Setting limits requires all five values, each 0 or more: `calories_limit`, `protein_limit`, `carbs_limit`, `fat_limit`, and `sugar_limit`.
 
+Food search returns up to 10 Foundation and SR Legacy foods from USDA FoodData Central. Each result has `fdcId`, `description`, `calories`, `protein`, `carbs`, `fat`, and `sugar`. Nutrient values are **per 100 g**, and a nutrient the USDA doesn't list comes back as `0`. A missing or blank `query` returns 400, and a search with no matches returns an empty list.
+
 ## Next steps
 
 - Polish the layout of the React screens
-- Add food search with the USDA Food Database API
 - Add tests
