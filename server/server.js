@@ -8,6 +8,7 @@ app.use(cors());
 
 const Userrouter=require("./routes/userRoute");
 const Logrouter=require("./routes/logRoute");
+const Foodrouter=require("./routes/foodRoute");
 const port=process.env.PORT||3000;
 
 app.get("/api/health", (req,res)=>
@@ -16,7 +17,8 @@ app.get("/api/health", (req,res)=>
 });   
 
 app.use('/api/users',Userrouter);
-app.use('/api/logs', Logrouter)
+app.use('/api/logs', Logrouter);
+app.use('/api/food', Foodrouter);
 
 app.listen(port, ()=>
 {
