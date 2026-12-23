@@ -49,3 +49,7 @@ export async function fetchHelper(url, options = {}) {
     if (!res.ok) throw new Error(data.error || 'Request failed');
     return data;
 }
+
+export async function searchFood(query) {
+    return fetchHelper(`${API_BASE_URL}/food/search?query=${encodeURIComponent(query)}`);
+}

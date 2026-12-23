@@ -4,6 +4,8 @@ import { handleDelete, fetchLogs, fetchTotals } from "./api";
 import AddFoodForm from "./AddFoodForm";
 import NutrientRow from "./NutrientRow";
 import SettingsForm from "./SettingsForm";
+import FoodSearch from "./FoodSearch";
+
 function Dashboard({user, onUserUpdate})
 {
 
@@ -13,6 +15,7 @@ const [loading, setLoading]=useState(true)
 const [error, setError]=useState(null)
 const [refresh, setRefresh]=useState(0)
 const [date, setDate]=useState(new Date().toLocaleDateString('en-CA'))
+const [selectedFood,setSelectedFood]=useState(null)
 
 useEffect(()=>{
     if(!user) return
@@ -62,7 +65,12 @@ return(
 ))}
 </div>
 
-<AddFoodForm user={user} date={date} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
+<AddFoodForm user={user} date={date} selectedFood={selectedFood} onAddLog={()=>setRefresh((prev)=>prev+1)}/>
+<FoodSearch onSelectFood={(food) => {
+    console.log("Selected food:", food);
+    setSelectedFood(food);
+}} />
+{selectedFood && <p>Selected: {selectedFood.description}</p>}
 <SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
 {loading && <p>Loading...</p>}
 {error && <p className="error">{error}</p>}
