@@ -40,6 +40,7 @@ useEffect(()=>{
         fat:oneDecimal(selectedFood.fat),
         sugar:oneDecimal(selectedFood.sugar),
     }))
+
 },[selectedFood, grams])
     async function handleSubmit(e)
     {
@@ -50,7 +51,7 @@ useEffect(()=>{
             onAddLog()
             setForm({ ...form, food_name:'', calories:'', protein:'', carbs:'', fat:'', sugar:''})
             setGrams('100')
-            setSelectedFood(null)
+            
         }catch(err)
         {
             setError(err.message)
