@@ -49,6 +49,8 @@ useEffect(()=>{
             await handleAddLog({...form, log_date:date})
             onAddLog()
             setForm({ ...form, food_name:'', calories:'', protein:'', carbs:'', fat:'', sugar:''})
+            setGrams('100')
+            setSelectedFood(null)
         }catch(err)
         {
             setError(err.message)
