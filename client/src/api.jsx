@@ -50,6 +50,16 @@ export async function fetchHelper(url, options = {}) {
     return data;
 }
 
+export async function analyzeImage(dataUrl) {
+    return fetchHelper(`${API_BASE_URL}/vision/analyze`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ dataUrl }),
+    });
+}
+
 export async function searchFood(query) {
     return fetchHelper(`${API_BASE_URL}/food/search?query=${encodeURIComponent(query)}`);
 }

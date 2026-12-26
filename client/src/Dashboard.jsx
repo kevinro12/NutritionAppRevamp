@@ -18,6 +18,15 @@ const [date, setDate]=useState(new Date().toLocaleDateString('en-CA'))
 const [selectedFood,setSelectedFood]=useState(null)
 // Changing a component's key makes React start it fresh, which clears FoodSearch
 const [searchKey, setSearchKey]=useState(0)
+// Food name recognized from a photo, which FoodSearch searches for
+const [photoFood, setPhotoFood]=useState('')
+
+function resetSearch(newPhotoFood)
+{
+    setSelectedFood(null)
+    setPhotoFood(newPhotoFood)
+    setSearchKey((prev)=>prev+1)
+}
 
 useEffect(()=>{
     if(!user) return
@@ -67,12 +76,11 @@ return(
 ))}
 </div>
 
-<AddFoodForm user={user} date={date} selectedFood={selectedFood} onAddLog={()=>{
+<AddFoodForm user={user} date={date} selectedFood={selectedFood} onPhotoFood={resetSearch} onAddLog={()=>{
     setRefresh((prev)=>prev+1)
-    setSelectedFood(null)
-    setSearchKey((prev)=>prev+1)
+    resetSearch('')
 }}/>
-<FoodSearch key={searchKey} onSelectFood={setSelectedFood} />
+<FoodSearch key={searchKey} initialQuery={photoFood} onSelectFood={setSelectedFood} />
 {selectedFood && <p>Selected: {selectedFood.description}</p>}
 <SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
 {loading && <p>Loading...</p>}

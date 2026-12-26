@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 dist
 *.log
+
+# Local vision API test
+/server/testvision.js
+/small apple.webp

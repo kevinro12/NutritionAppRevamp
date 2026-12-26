@@ -6,7 +6,7 @@ A web rebuild of NutriSnap, a food and calorie tracker that was originally a tea
 
 ## Tech stack
 
-- **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`, `jsonwebtoken`
+- **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`, `jsonwebtoken`, OpenAI API (`openai`)
 - **Client:** React, React Router, Vite
 
 ## Features so far
@@ -18,13 +18,14 @@ A web rebuild of NutriSnap, a food and calorie tracker that was originally a tea
 - Dashboard with a date picker to view any day
 - Add, view, and delete food log entries for the selected day
 - Food search with the USDA FoodData Central database: pick a result, enter the grams, and the nutrition values are filled in for you
+- Photo recognition: choose a food photo, and the app fills in the food name and estimated grams, then searches the USDA database so you can pick a match
 - Daily totals for calories, protein, carbs, fat, and sugar
 - Personal daily limits, with progress bars showing how much is left or over budget
 - Dark theme
 
 ## Getting started
 
-You need Node.js and a running MySQL server.
+You need Node.js 22 or newer and a running MySQL server.
 
 ### 1. Create the database
 
@@ -49,6 +50,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 For food search, set `FDA_API_KEY` to a free USDA FoodData Central key. You can get one at https://fdc.nal.usda.gov/api-key-signup.
+
+For photo recognition, set `OPENAI_API_KEY` to your OpenAI API key and `OPENAI_MODEL` to a model that accepts images, such as `gpt-4.1-mini`. The server won't start without `OPENAI_API_KEY`. Each photo is sent to OpenAI and uses paid API credits.
 
 ### 3. Run the server
 
@@ -86,12 +89,15 @@ Logging in returns the user and a `token`. Routes marked **Yes** need that token
 | GET | `/api/logs/totals?log_date=` | Yes | Get a day's totals |
 | DELETE | `/api/logs/:log_id` | Yes | Delete one of your logs |
 | GET | `/api/food/search?query=` | Yes | Search USDA foods |
+| POST | `/api/vision/analyze` | Yes | Identify the food in a photo (`dataUrl`) |
 
 A food log requires `food_name`, `meal_type` (`breakfast`, `lunch`, `dinner`, or `snack`), and `log_date` (`YYYY-MM-DD`). `calories`, `protein`, `carbs`, `fat`, and `sugar` are optional.
 
 Setting limits requires all five values, each 0 or more: `calories_limit`, `protein_limit`, `carbs_limit`, `fat_limit`, and `sugar_limit`.
 
 Food search returns up to 10 Foundation and SR Legacy foods from USDA FoodData Central. Each result has `fdcId`, `description`, `calories`, `protein`, `carbs`, `fat`, and `sugar`. Nutrient values are **per 100 g**, and a nutrient the USDA doesn't list comes back as `0`. A missing or blank `query` returns 400, and a search with no matches returns an empty list.
+
+Photo analysis takes `dataUrl`, a base64 JPEG, PNG, or WebP data URL such as `data:image/jpeg;base64,...`. It returns `food` and `estimated_grams`, for example `{ "food": "apple", "estimated_grams": 180 }`. The weight is a rough estimate. If the food isn't recognized, `food` is `"unknown"`. A missing or invalid `dataUrl` returns 400. Request bodies can be up to 5 MB, and the client shrinks photos before sending them.
 
 ## Next steps
 

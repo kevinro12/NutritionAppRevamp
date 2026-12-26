@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { handleAddLog } from "./api";
+import { handleAddLog, analyzeImage } from "./api";
 import { useEffect } from "react";
+import { resizeImage } from "./resizeImage";
 
-function AddFoodForm({user, date,onAddLog, selectedFood})
+function AddFoodForm({date,onAddLog, selectedFood, onPhotoFood})
 {
 
     const [form, setForm]=useState({
@@ -20,6 +21,35 @@ const [grams, setGrams]=useState('100')
 
 const [error,setError]=useState(null)
 
+const [analyzing,setAnalyzing]=useState(false)
+
+    async function handlePhoto(e)
+    {
+        const input=e.target
+        const file=input.files[0]
+        if(!file) return
+        setError(null)
+        setAnalyzing(true)
+        try{
+            const result=await analyzeImage(await resizeImage(file))
+            if(result.food.toLowerCase()==='unknown')
+            {
+                setError('Could not recognize the food. Try another photo or type it in.')
+                return
+            }
+            // Clear old nutrients; they are filled in when a search result is picked
+            setForm(f=>({...f, food_name:result.food, calories:'', protein:'', carbs:'', fat:'', sugar:''}))
+            if(result.estimated_grams>0) setGrams(String(Math.round(result.estimated_grams)))
+            onPhotoFood(result.food)
+        }catch(err)
+        {
+            setError(err.message)
+        }finally{
+            setAnalyzing(false)
+            // Lets the same photo be chosen again
+            input.value=''
+        }
+    }
 
     function handleChange(e)
     {
@@ -28,9 +58,8 @@ const [error,setError]=useState(null)
 
 useEffect(()=>{
     if(!selectedFood) return
-    // USDA values are per 100 g, so scale them to the grams entered
     const scale=(value)=>value*grams/100
-    // Round to 1 decimal place: 2.345 -> 23.45 -> 23 -> 2.3
+  
     const oneDecimal=(value)=>Math.round(scale(value)*10)/10
     setForm(f=>({...f,
         food_name:selectedFood.description,
@@ -63,6 +92,9 @@ useEffect(()=>{
     return(
         <form onSubmit={handleSubmit}>
             <h2>Add Food Log</h2>
+            <label htmlFor="food-photo">Fill in from a photo</label>
+            <input id="food-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} disabled={analyzing}/>
+            {analyzing && <p>Analyzing photo...</p>}
             <select name="meal_type" value={form.meal_type} onChange={handleChange} required>
                 <option value="breakfast">Breakfast</option>
                 <option value="lunch">Lunch</option>
@@ -76,7 +108,7 @@ useEffect(()=>{
             <input type="number" name="carbs" placeholder="Carbs (g)" value={form.carbs} onChange={handleChange} required/>
             <input type="number" name="fat" placeholder="Fat (g)" value={form.fat} onChange={handleChange} required/>
             <input type="number" name="sugar" placeholder="Sugar (g)" value={form.sugar} onChange={handleChange} required/>
-            <button type="submit">Add Log</button>
+            <button type="submit" disabled={analyzing}>Add Log</button>
             {error && <p className="error">{error}</p>}
         </form>
     )

@@ -1,9 +1,9 @@
-import {useState} from "react";
+import {useState,useEffect} from "react";
 import {searchFood} from "./api";
 
-function FoodSearch({onSelectFood})
+function FoodSearch({onSelectFood, initialQuery=''})
 {
-    const [query,setQuery]=useState('');
+    const [query,setQuery]=useState(initialQuery);
     const [results,setResults]=useState([]);
     const [loading,setLoading]=useState(false);
     const [error,setError]=useState(null);
@@ -12,16 +12,25 @@ function handleChange(e)
 {
     setQuery(e.target.value);
 }
-    async function handleSearch(e)
+    // Search right away when a photo supplied the food name
+    useEffect(()=>{
+        if(initialQuery) runSearch(initialQuery);
+    },[initialQuery]);
+
+    function handleSearch(e)
     {
         e.preventDefault();
-       
+        runSearch(query);
+    }
+
+    async function runSearch(text)
+    {
+        if(!text.trim()) return;
         setLoading(true);
         setError(null);
         try
         {
-            const data=await searchFood(query);
-             if(!query.trim()) return;
+            const data=await searchFood(text);
             setResults(data);
             setSearched(true);
         }
