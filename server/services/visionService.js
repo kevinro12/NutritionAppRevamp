@@ -1,12 +1,22 @@
 const OpenAI = require("openai");
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+
+// Created on first use, because new OpenAI() throws without a key
+// and would stop the whole server from starting
+let openai;
+function getClient() {
+  if (!openai) openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  return openai;
+}
+
+function isConfigured() {
+  return Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL);
+}
 
 // dataUrl must be a full data URL, like "data:image/jpeg;base64,..."
 async function analyzeImage(dataUrl) {
-  const response = await openai.responses.create({
+  const response = await getClient().responses.create({
     model: process.env.OPENAI_MODEL,
+    max_output_tokens: 100,
     input: [
       {
         role: "user",
@@ -38,7 +48,11 @@ async function analyzeImage(dataUrl) {
     },
   });
 
-  return JSON.parse(response.output_text);
+ const guess=JSON.parse(response.output_text)
+ return {
+    food: String(guess.food).trim().slice(0, 60),
+    estimated_grams: Math.min(2000, Math.max(0, Math.round(guess.estimated_grams)||0)),
+ };
 }
 
-module.exports = { analyzeImage };
+module.exports = { analyzeImage, isConfigured };

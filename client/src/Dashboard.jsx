@@ -5,6 +5,7 @@ import AddFoodForm from "./AddFoodForm";
 import NutrientRow from "./NutrientRow";
 import SettingsForm from "./SettingsForm";
 import FoodSearch from "./FoodSearch";
+import Ring from "./Ring";
 
 function Dashboard({user, onUserUpdate})
 {
@@ -65,15 +66,25 @@ return(
     <div className="page-container">
 <h2>Dashboard</h2>
 <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
-<div className="rows">
-{nutrients.map((nutrient) => (
-    <NutrientRow
-        key={nutrient.field}
-        label={nutrient.label}
-        value={totals?.[nutrient.field]}
-        limit={user?.[`${nutrient.field}_limit`]}
+<div className="rings">
+<Ring 
+    half
+    label="Calories"
+    value={totals?.calories}
+    limit={user?.calories_limit}
+    unit="kcal"
     />
-))}
+    <div className="macro-rings">
+    {nutrients.filter((n)=>n.field!=='calories')
+    .map((n)=>(<Ring
+        key={n.field}
+        label={n.label}
+        value={totals?.[n.field]}
+        limit={user?.[`${n.field}_limit`]}
+        unit={n.field==='calories' ? 'kcal' : 'g'}
+        />
+    ))}
+    </div>
 </div>
 
 <AddFoodForm user={user} date={date} selectedFood={selectedFood} onPhotoFood={resetSearch} onAddLog={()=>{

@@ -51,7 +51,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 For food search, set `FDA_API_KEY` to a free USDA FoodData Central key. You can get one at https://fdc.nal.usda.gov/api-key-signup.
 
-For photo recognition, set `OPENAI_API_KEY` to your OpenAI API key and `OPENAI_MODEL` to a model that accepts images, such as `gpt-4.1-mini`. The server won't start without `OPENAI_API_KEY`. Each photo is sent to OpenAI and uses paid API credits.
+For photo recognition, set `OPENAI_API_KEY` to your OpenAI API key and `OPENAI_MODEL` to a model that accepts images, such as `gpt-4.1-mini`. These are optional: without them, the rest of the app still works and photo analysis returns 503. Each photo is sent to OpenAI and uses paid API credits.
 
 ### 3. Run the server
 

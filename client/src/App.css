@@ -157,3 +157,35 @@ button:hover{
   flex-wrap: wrap;
   color: var(--muted-color);
 }
+
+.ring { position: relative; width: 100%; text-align: center; }
+.ring.half { max-width: 300px; margin: 0 auto; }
+.ring.full { max-width: 110px; margin: 0 auto; }
+.ring svg { display: block; width: 100%; height: auto; }
+
+.ring-track { fill: none; stroke: var(--track, #2a2f3a); stroke-width: 10; }
+.ring-fill {
+    fill: none;
+    stroke: var(--accent, #4ade80);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease;
+}
+.ring.over .ring-fill { stroke: var(--danger, #f87171); }
+
+.ring-text { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; }
+.ring.half .ring-text { top: 38%; }
+.ring.full .ring-text { top: 50%; transform: translateY(-65%); }
+.ring-value { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.ring.full .ring-value { font-size: 1.1rem; }
+.ring-sub { font-size: 0.75rem; opacity: 0.7; }
+.ring-label { margin-top: 4px; font-size: 0.85rem; opacity: 0.85; }
+.ring.half .ring-label { margin-top: -4px; }
+
+.rings { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.macro-rings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 12px;
+    width: 100%;
+}

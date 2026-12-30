@@ -5,6 +5,10 @@ const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,/;
 
 async function analyzeImage(req, res) {
   try {
+    if (!visionService.isConfigured()) {
+      return res.status(503).json({ error: "Photo recognition is not set up on this server" });
+    }
+
     // req.body is undefined in Express 5 when no JSON body is sent
     const dataUrl = req.body?.dataUrl;
     if (typeof dataUrl !== "string" || !IMAGE_DATA_URL.test(dataUrl)) {
