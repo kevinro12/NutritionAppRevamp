@@ -6,6 +6,7 @@ import NutrientRow from "./NutrientRow";
 import SettingsForm from "./SettingsForm";
 import FoodSearch from "./FoodSearch";
 import Ring from "./Ring";
+import Modal from "./Modal";
 
 function Dashboard({user, onUserUpdate})
 {
@@ -21,6 +22,8 @@ const [selectedFood,setSelectedFood]=useState(null)
 const [searchKey, setSearchKey]=useState(0)
 // Food name recognized from a photo, which FoodSearch searches for
 const [photoFood, setPhotoFood]=useState('')
+
+const [showSettings, setShowSettings]= useState(false)
 
 function resetSearch(newPhotoFood)
 {
@@ -64,7 +67,16 @@ const nutrients = [{
 
 return(
     <div className="page-container">
+<div className="dash-header">
 <h2>Dashboard</h2>
+
+<div className="dash-actions">
+    <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
+    <button type="button" className="icon-btn" aria-label="Settings" onClick={()=>setShowSettings(true)}>☰</button>
+ </div>   
+
+
+</div>
 <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
 <div className="rings">
 <Ring 
@@ -93,7 +105,18 @@ return(
 }}/>
 <FoodSearch key={searchKey} initialQuery={photoFood} onSelectFood={setSelectedFood} />
 {selectedFood && <p>Selected: {selectedFood.description}</p>}
-<SettingsForm user={user} onUpdateLimits={(limits)=>onUserUpdate({...user, ...limits})}/>
+
+{showSettings && (
+     <Modal title="Daily limits" onClose={() => setShowSettings(false)}>
+        <SettingsForm
+            user={user}
+            onUpdateLimits={(limits) => {
+                onUserUpdate({ ...user, ...limits })
+                setShowSettings(false)
+            }}
+        />
+    </Modal>
+)}
 {loading && <p>Loading...</p>}
 {error && <p className="error">{error}</p>}
 {logs.length>0 ? (
