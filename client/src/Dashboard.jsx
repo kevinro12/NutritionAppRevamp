@@ -1,12 +1,13 @@
 import { Navigate} from "react-router-dom";
 import { useState,useEffect } from "react";
 import { handleDelete, fetchLogs, fetchTotals } from "./api";
-import AddFoodForm from "./AddFoodForm";
-import NutrientRow from "./NutrientRow";
+import { Menu, Plus } from "lucide-react";
 import SettingsForm from "./SettingsForm";
-import FoodSearch from "./FoodSearch";
 import Ring from "./Ring";
 import Modal from "./Modal";
+import MealSection from "./MealSection";
+import { MEALS } from "./meals";
+import AddFoodModal from "./AddFoodModal";
 
 function Dashboard({user, onUserUpdate})
 {
@@ -17,19 +18,18 @@ const [loading, setLoading]=useState(true)
 const [error, setError]=useState(null)
 const [refresh, setRefresh]=useState(0)
 const [date, setDate]=useState(new Date().toLocaleDateString('en-CA'))
-const [selectedFood,setSelectedFood]=useState(null)
-// Changing a component's key makes React start it fresh, which clears FoodSearch
-const [searchKey, setSearchKey]=useState(0)
-// Food name recognized from a photo, which FoodSearch searches for
-const [photoFood, setPhotoFood]=useState('')
 
 const [showSettings, setShowSettings]= useState(false)
+const [showAddFood, setShowAddFood]= useState(false)
 
-function resetSearch(newPhotoFood)
+async function handleDeleteLog(log_id)
 {
-    setSelectedFood(null)
-    setPhotoFood(newPhotoFood)
-    setSearchKey((prev)=>prev+1)
+    try {
+        await handleDelete(log_id)
+        setRefresh((prev) => prev + 1)
+    } catch (err) {
+        setError(err.message)
+    }
 }
 
 useEffect(()=>{
@@ -72,12 +72,12 @@ return(
 
 <div className="dash-actions">
     <input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
-    <button type="button" className="icon-btn" aria-label="Settings" onClick={()=>setShowSettings(true)}>☰</button>
+    <button type="button" className="btn-primary with-icon" onClick={()=>setShowAddFood(true)}><Plus size={18} /> Add food</button>
+    <button type="button" className="icon-btn" aria-label="Settings" onClick={()=>setShowSettings(true)}><Menu size={22} /></button>
  </div>   
 
 
 </div>
-<input type="date" value={date} onChange={(e)=>setDate(e.target.value)} />
 <div className="rings">
 <Ring 
     half
@@ -99,13 +99,6 @@ return(
     </div>
 </div>
 
-<AddFoodForm user={user} date={date} selectedFood={selectedFood} onPhotoFood={resetSearch} onAddLog={()=>{
-    setRefresh((prev)=>prev+1)
-    resetSearch('')
-}}/>
-<FoodSearch key={searchKey} initialQuery={photoFood} onSelectFood={setSelectedFood} />
-{selectedFood && <p>Selected: {selectedFood.description}</p>}
-
 {showSettings && (
      <Modal title="Daily limits" onClose={() => setShowSettings(false)}>
         <SettingsForm
@@ -117,39 +110,26 @@ return(
         />
     </Modal>
 )}
+{showAddFood && (
+    <AddFoodModal
+        date={date}
+        onClose={() => setShowAddFood(false)}
+        onAdded={() => setRefresh((prev) => prev + 1)}
+    />
+)}
 {loading && <p>Loading...</p>}
 {error && <p className="error">{error}</p>}
-{logs.length>0 ? (
-    <div className="card">
-        <h3>Logs</h3>
-        <ul className="log-list">
-            {logs.map((log) => (
-                <li className="log-item" key={log.log_id}>({log.meal_type})-({log.food_name}) 
-                <div className="macros">
-                    <span>Calories: {log.calories}</span>
-                    <span>Protein: {log.protein}</span>
-                    <span>Carbs: {log.carbs}</span>
-                    <span>Fat: {log.fat}</span>
-                    <span>Sugar: {log.sugar}</span>
-                </div>
-                    <button onClick={async () => {
-                        try {
-                            await handleDelete(log.log_id)
-                            setRefresh((prev) => prev + 1)
-                        } catch (err) {
-                            setError(err.message)
-                        }
-                    }}>
-                        Delete
-                    </button>
-                </li>
-            ))}
-        </ul>
-    </div>
-) : (
-    <p>No logs available.</p>
-   
-)}
+<div className="meals">
+    {MEALS.map((meal) => (
+        <MealSection
+            key={meal.key}
+            title={meal.label}
+            icon={meal.icon}
+            logs={logs.filter((log) => log.meal_type === meal.key)}
+            onDelete={handleDeleteLog}
+        />
+    ))}
+</div>
  </div>)
 }
 export default Dashboard

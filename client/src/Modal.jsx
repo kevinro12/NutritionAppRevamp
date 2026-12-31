@@ -1,4 +1,5 @@
-import { use, useEffect } from "react";
+import { useEffect } from "react";
+import { X } from "lucide-react";
 
 
 function Modal({ title, onClose, children }) {
@@ -9,9 +10,9 @@ function Modal({ title, onClose, children }) {
             if (e.key === 'Escape') {
                 onClose();
             }
-            document.addEventListener('keydown', handleKey);
-            return ()=> document.removeEventListener('keydown', handleKey);
         }
+        document.addEventListener('keydown', handleKey);
+        return ()=> document.removeEventListener('keydown', handleKey);
     }, [onClose]);
 
     useEffect(() => {
@@ -31,7 +32,7 @@ function Modal({ title, onClose, children }) {
             <div className="modal-header">
                 <h3>{title}
                 </h3>
-                <button type="button" className="modal-close" onClick={onClose} aria-label="Close">x</button>
+                <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
                 </div>
 
                 <div className="modal-body">
