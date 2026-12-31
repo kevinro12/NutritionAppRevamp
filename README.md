@@ -7,7 +7,7 @@ A web rebuild of NutriSnap, a food and calorie tracker that was originally a tea
 ## Tech stack
 
 - **Server:** Node.js, Express, MySQL (`mysql2`), `bcryptjs`, `jsonwebtoken`, OpenAI API (`openai`)
-- **Client:** React, React Router, Vite
+- **Client:** React, React Router, Vite, Lucide icons
 
 ## Features so far
 
@@ -18,10 +18,10 @@ A web rebuild of NutriSnap, a food and calorie tracker that was originally a tea
 - Dashboard with a date picker to view any day
 - Add, view, and delete food log entries for the selected day
 - Food search with the USDA FoodData Central database: pick a result, enter the grams, and the nutrition values are filled in for you
-- Photo recognition: choose a food photo, and the app fills in the food name and estimated grams, then searches the USDA database so you can pick a match
+- Photo recognition: take a photo with your camera or choose an existing one, and the app fills in the food name and estimated grams, then searches the USDA database so you can pick a match
 - Daily totals for calories, protein, carbs, fat, and sugar
-- Personal daily limits, with progress bars showing how much is left or over budget
-- Dark theme
+- Personal daily limits, with progress rings showing how much is left or over budget
+- Dark theme with an orchid accent color (to change it, edit `--accent` and `--accent-bg` in `client/src/index.css`, in both the light and dark mode blocks)
 
 ## Getting started
 
